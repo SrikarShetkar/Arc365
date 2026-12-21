@@ -6,13 +6,13 @@ A mobile-first, installable personal growth application designed for a 365-day j
 
 - Premium responsive dashboard and installable PWA manifest, quick mobile navigation.
 - Ten growth modules: RawMic, CodeRecall, MindForge, LifeFrames, LeadLab, Ink365, IdeaGym, DecisionVault, MoneyMind, ComfortBreak.
-- Four core daily missions; rotating daily prompts; completion logs, reflections and time investment.
+- All ten daily-accessible modules; rotating prompts; completion logs, reflections and time investment.
 - 365-day 2027 heatmap, milestones, streaks, progress analytics, practice breakdown.
 - Browser-only RawMic video recording with explicit **download to device**; recording is not automatically persisted or synchronized.
 - Local-first progress storage, JSON export/import, optional Supabase account sync of practice notes.
 - Time capsule messages with future unlock dates **on the same browser** (do not treat as cryptographically sealed); memory archive.
 - Optional Gemini **text** feedback with user-supplied, session-only API key; video analysis is not yet implemented.
-- Jan 1 launch notice with pre-launch practice enabled; no forced fake streaks.
+- Automatic Jan 1 midnight IST launch and countdown. Practice is locked before 2027 and after December 31, 2027.
 
 ## Start locally
 
@@ -25,7 +25,7 @@ npm run build
 
 ## Deployment
 
-Deploy as **Vite** on Vercel with repository root as root directory, build command `npm run build`, output directory `dist`. `vercel.json` handles client-side routes. Environment values are not required for local-only operation. Deploying without Supabase is **not sufficient for cross-device synchronization**.
+Deploy as **Vite** on Vercel with repository root as root directory, build command `npm run build`, output directory `dist`. `vercel.json` handles client-side routes. Set the server-only ARC365_RECEIPT_SECRET environment variable (at least 32 random characters) in Vercel; keep it stable to preserve existing receipts. Local browser mode still requires the server clock and signing endpoint. Use vercel dev for local API integration. Deploying without Supabase is **not sufficient for cross-device synchronization**.
 
 ## Secure cloud sync (required to access the same data from a phone and computer)
 
@@ -33,7 +33,7 @@ Deploy as **Vite** on Vercel with repository root as root directory, build comma
 2. Open the Supabase SQL Editor and run [`supabase/schema.sql`](supabase/schema.sql). Table policies prevent users from reading other users' records.
 3. In Supabase Authentication, configure allowed URLs for your Vercel production domain and enable email authentication.
 4. Add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` as environment variables in Vercel and redeploy. The *anon/publishable* key is fine for the browser with RLS; **never** put a service role or secret key in `VITE_` variables.
-5. In Settings, create an account and sign in on your phone and laptop. Text entries synchronize. Locally saved entries are uploaded to Supabase as you save/update them **after sign-in**. To migrate older entries, import a backup on a signed-in device and re-save those entries. Old entries are not automatically migrated.
+5. In Settings, create an account and sign in on your phone and laptop. Text entries synchronize. Locally saved entries are uploaded to Supabase as you save/update them **after sign-in**. Only server-signed records can be restored from a backup; historical dates cannot be re-saved or changed. Run the updated SQL schema before enabling cloud sync.
 
 **Known sync limitations:** Existing local entries may shadow or be shadowed by remote entries when the same day/module exists; last-loaded wins. Time capsule letters and preferences remain local. Cross-device sync is unavailable until a Supabase project has been configured. Offline changes queue only in local storage, not a durable background sync; network failure requires revisiting/saving entries.
 
@@ -47,7 +47,7 @@ In each module, provide a Gemini API key to review **written reflection text**. 
 - RawMic's camera recording requires HTTPS, user consent and a supported browser. It is held in RAM/object URL until download and does **not** become part of history after reloading. Download immediately if you want to preserve a recording.
 - Video recording may be memory-intensive for long sessions. Browser compatibility and device storage vary.
 - The installable PWA is a web app; there is no offline service-worker cache in this release. It still requires network to reload the site.
-- Practice date can be chosen manually. Streaks are based on completed core-module dates and don't verify participation authenticity.
+- Practice dates are assigned by the server in IST; the API rejects submissions outside 2027 and stale/explicit dates. Any of the ten modules counts toward an active day. Signed receipts protect date/content integrity, including backup imports. The browser remains the storage authority in local mode: receipts do not prove that practice occurred, prevent local deletion, or bind records to an authenticated account. Unsigned V1 practice records are excluded from the official 2027 journey; V1 storage is left untouched.
 - The "lock" on a future letter is an in-app display restriction, not encryption or a security boundary.
 - Quotas and cost for external AI/Supabase are borne by their configured accounts.
 
