@@ -62,3 +62,7 @@ RawMic (5 min), CodeRecall (10 min), MindForge (5 min), LifeFrames (2 min): **22
 - A deterministic 10/20/40-minute plan considers completed work today, module frequency, previous ratings, review intervals and user-selected priorities. CodeRecall uses 1/3/7-day module review intervals, not a full per-card SRS.
 - Goals and daily preferences are local. Reports (week/month/quarter/year) are calculated on demand from verified sessions and downloadable as text. RawMic has separate preparation/speaking timers and optional downloadable recordings. Gemini still reviews text only.
 - The guided response and rating are encoded inside the existing signed note field; old plain-text notes and historical signatures continue to validate. No database migration is required for these fields. The existing Supabase setup remains optional and requires actual configuration before cloud sync is available.
+
+
+## Pre-launch preview
+Before midnight IST on January 1, 2027, all ten module rows open temporary preview exercises. A sample prompt, guided inputs, self-rating controls and RawMic timers/temporary recording are available. Preview uses isolated component state; it cannot invoke the official save handler or Gemini, and video download is disabled. Leaving preview discards responses and clips. Launch automatically closes any open preview and requires opening a new official session. Official dates, signed receipts, streak counts and historical records are unchanged.
