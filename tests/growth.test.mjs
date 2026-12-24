@@ -1,0 +1,14 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {MODULES} from '../src/constants.js';
+import {EXERCISES,exerciseFor,encodeExercise,decodeExercise,readableNote,moduleProgress,growthIndex,dailyPlan,periodReport} from '../src/growth.js';
+import {issueEntry,validEntry} from '../src/receipts.js';
+import {LAUNCH} from '../src/clock.js';
+const key='a-test-only-secret-32-characters-minimum';
+const mk=(id,date,rating)=>({module_id:id,entry_date:date,status:'done',minutes:MODULES.find(m=>m.id===id).minutes,note:encodeExercise(id,['Example','Reflection','Follow-up'],rating,'Note')});
+test('all ten modules have guided tasks and four quarterly levels',()=>{assert.equal(Object.keys(EXERCISES).length,10);for(const m of MODULES){assert.equal(exerciseFor(m.id,'2027-01-01').fields.length,3);assert.equal(exerciseFor(m.id,'2027-10-01').level,'Mastery')}});
+test('structured exercises remain compatible with legacy notes and signatures',()=>{const note=encodeExercise('rawmic',['Example','Second','Third'],4,'Reflection');assert.equal(decodeExercise(note).rating,4);assert.equal(decodeExercise('old entry').note,'old entry');assert.match(readableNote('rawmic',note),/Self-assessment: 4/);const e=issueEntry({module_id:'rawmic',expected_day:'2027-01-01',note},LAUNCH,key);assert.ok(validEntry(e,LAUNCH,key));assert.ok(!validEntry({...e,note:note.replace('"rating":4','"rating":5')},LAUNCH,key));});
+test('note encoding never exceeds signed receipt bounds',()=>{const note=encodeExercise('rawmic',Array(3).fill('\u0001'.repeat(850)),3,'\u0001'.repeat(2200));assert.ok(note.length<=12000);assert.equal(decodeExercise(note).rating,3)});
+test('baseline and growth index rely on rated history only, no invented scores',()=>{assert.equal(growthIndex([],'2027-01-01').score,null);const entries=[mk('rawmic','2027-01-01',2),mk('rawmic','2027-01-02',4),mk('rawmic','2027-01-03',5)];assert.deepEqual(growthIndex(entries,'2027-01-02'),{score:60,coverage:1});assert.equal(moduleProgress(entries,'rawmic','2027-01-03').baseline,40);assert.equal(moduleProgress(entries,'rawmic','2027-01-03').current,73)});
+test('daily plan respects time budget, completed modules and personal priorities',()=>{for(const budget of [10,20,40]){const p=dailyPlan([mk('rawmic','2027-01-01',3)],'2027-01-01',budget,['leadlab']);assert.ok(p.minutes<=budget-5);assert.ok(!p.items.some(x=>x.module.id==='rawmic'));assert.equal(new Set(p.items.map(x=>x.module.id)).size,p.items.length)}});
+test('recall intervals reflect past ratings and reports do not include future records',()=>{const e=[mk('coderecall','2027-01-01',5),mk('rawmic','2027-02-01',3)];assert.equal(moduleProgress(e,'coderecall','2027-01-06').recallDue,false);assert.equal(moduleProgress(e,'coderecall','2027-01-08').recallDue,true);assert.equal(periodReport(e,'2027-01-31','month').sessions,1);assert.equal(periodReport(e,'2026-12-24','year').sessions,0)});
